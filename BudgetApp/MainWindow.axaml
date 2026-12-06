@@ -181,25 +181,38 @@
 					</StackPanel>
 				</Border>
 
-				<!-- Разовые траты -->
+				<!-- Разовые траты: группировка по категории за выбранный месяц -->
 				<Border Classes="card">
 					<StackPanel Spacing="4">
 						<TextBlock Text="Разовые траты этого месяца" Classes="header"/>
-						<ItemsControl ItemsSource="{Binding OneOffsVM}">
+						<ItemsControl ItemsSource="{Binding OneOffGroupsVM}">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
-									<Grid ColumnDefinitions="*,Auto">
-										<TextBlock Text="{Binding Text}"/>
-										<Button Grid.Column="1" Content="✕" Classes="mini" Click="OnRemoveOneOff"/>
-									</Grid>
+									<StackPanel Margin="0,3,0,6" Spacing="3">
+										<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+											<Button Content="{Binding ArrowText}" Width="28" Padding="0" Click="OnToggleOneOffGroup"/>
+											<TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+											<TextBlock Grid.Column="2" Text="{Binding CountText}" VerticalAlignment="Center" Opacity="0.7"/>
+											<TextBlock Grid.Column="3" Text="{Binding TotalText}" VerticalAlignment="Center" FontWeight="Bold"/>
+										</Grid>
+										<ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}">
+											<ItemsControl.ItemTemplate>
+												<DataTemplate>
+													<Grid ColumnDefinitions="*,Auto" Margin="36,2,0,2">
+														<TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
+														<Button Grid.Column="1" Content="✕" Classes="mini" Click="OnRemoveOneOff"/>
+													</Grid>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</StackPanel>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>
 						<Grid ColumnDefinitions="*,90,Auto" Margin="0,10,0,0">
-							<TextBox Text="{Binding #Root.DataContext.NewOneOffName}" Watermark="название"/>
-							<TextBox Grid.Column="1" Margin="6,0,0,0"
-									 Text="{Binding #Root.DataContext.NewOneOffAmount}" Watermark="сумма"/>
-							<Button Grid.Column="2" Content="+ разовая" Click="OnAddOneOff"/>
+							<TextBox Text="{Binding #Root.DataContext.NewOneOffName}" Watermark="категория (например, такси)"/>
+							<TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding #Root.DataContext.NewOneOffAmount}" Watermark="сумма"/>
+							<Button Grid.Column="2" Content="+ трата" Click="OnAddOneOff"/>
 						</Grid>
 					</StackPanel>
 				</Border>

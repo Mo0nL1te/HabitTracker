@@ -87,6 +87,12 @@ public partial class MainWindow : Window
         VM.SaveAndRecalc();
     }
 
+    private void OnToggleOneOffGroup(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is OneOffGroupVM group)
+            group.IsExpanded = !group.IsExpanded;
+    }
+
     private void OnRemoveOneOff(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not OneOffVM ovm) return;
