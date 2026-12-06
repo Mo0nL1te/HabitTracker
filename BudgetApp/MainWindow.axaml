@@ -105,6 +105,8 @@
 			<DockPanel>
 				<Button DockPanel.Dock="Left" Content="‹ добавить месяц"
 						Click="OnAddMonthBack" VerticalAlignment="Center"/>
+				<Button DockPanel.Dock="Right" Content="💰 Инвестиции"
+						Click="OnOpenInvestments" VerticalAlignment="Center"/>
 				<ScrollViewer HorizontalScrollBarVisibility="Hidden">
 					<ItemsControl ItemsSource="{Binding Months}">
 						<ItemsControl.ItemsPanel>

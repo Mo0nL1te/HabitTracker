@@ -1,0 +1,179 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dg="using:Avalonia.Controls"
+        x:Class="BudgetApp.InvestmentWindow"
+        Title="Инвестиции" Width="1300" Height="800"
+        CanResize="True" Background="{DynamicResource WindowBackgroundBrush}" FontSize="14">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.header">
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="14"/>
+      <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style Selector="Button.mini">
+      <Setter Property="Padding" Value="8,3"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="4,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.inv-profit-ok">
+      <Setter Property="Foreground" Value="{DynamicResource ResultTextBrush}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="TextBlock.inv-profit-bad">
+      <Setter Property="Foreground" Value="{DynamicResource BadTextBrush}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+        <Style Selector="DataGrid">
+      <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
+      <Setter Property="RowBackground" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="*,340" Margin="14">
+
+    <!-- Левая часть: портфель -->
+    <Grid RowDefinitions="Auto,*,Auto" Margin="0,0,12,0">
+
+      <Border Classes="card">
+        <StackPanel>
+          <TextBlock Text="Добавить актив" Classes="header"/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox Width="140" Text="{Binding NewTicker}" Watermark="тикер (SBER)"/>
+            <Button Content="Найти на Мосбирже" Click="OnFind"/>
+            <Button Content="Обновить цены" Click="OnRefreshPrices"/>
+          </StackPanel>
+          <TextBlock Text="{Binding Status}" Margin="0,6,0,0" Opacity="0.7"/>
+        </StackPanel>
+      </Border>
+
+      <DataGrid Grid.Row="1" ItemsSource="{Binding Assets}"
+                AutoGenerateColumns="False" HeadersVisibility="Column"
+                CanUserSortColumns="False" CanUserReorderColumns="False"
+                CanUserResizeColumns="False" GridLinesVisibility="Horizontal"
+                RowHeight="44">
+        <DataGrid.Columns>
+
+          <DataGridTemplateColumn Header="Актив" Width="1.6*">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Ticker}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding DisplayName}" FontSize="11" Opacity="0.65"
+                             TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="Кол-во" Width="80">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <TextBox Text="{Binding LotsText}" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="Покупка за ед." Width="100">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <TextBox Text="{Binding BuyText}" VerticalAlignment="Center"
+                         Watermark="% от ном."/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="Цена сейчас" Width="100">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <TextBox Text="{Binding CurText}" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="Вложено" Width="90">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding BuySumText}" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="Стоит" Width="90">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding CurSumText}" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="Вид" Width="125">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <ComboBox Width="115" VerticalAlignment="Center"
+                          ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="Доход" Width="140">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding ProfitText}" VerticalAlignment="Center"
+                           Classes.inv-profit-ok="{Binding Model.IsProfit}"
+                           Classes.inv-profit-bad="{Binding Model.IsLoss}"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Header="" Width="40">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <Button Content="✕" Classes="mini" HorizontalAlignment="Center"
+                        Click="OnRemoveAsset"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <Border Grid.Row="2" Classes="card" Margin="0,12,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="18">
+          <TextBlock Text="{Binding TotalText}" FontSize="20" FontWeight="Bold"
+                     VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding BuyText}" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding ProfitText}" VerticalAlignment="Center"
+                     Classes.inv-profit-ok="{Binding IsProfitOk}"
+                     Classes.inv-profit-bad="{Binding IsProfitBad}"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Правая часть: круговая диаграмма -->
+    <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+      <StackPanel>
+        <TextBlock Text="Портфель" Classes="header"/>
+        <Canvas x:Name="PieCanvas" Width="240" Height="240" HorizontalAlignment="Center"/>
+        <ItemsControl ItemsSource="{Binding Slices}" Margin="0,12,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2">
+                <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{Binding Brush}"/>
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

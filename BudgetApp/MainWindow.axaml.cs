@@ -101,4 +101,10 @@ public partial class MainWindow : Window
         var editVm = new ItemEditVM(VM, ivm.Model, ivm.Owner.Key);
         new ItemEditWindow(VM, editVm).ShowDialog(this);
     }
+
+    private void OnOpenInvestments(object? sender, RoutedEventArgs e)
+    {
+        var vm = new InvestmentsVM(VM.Data);
+        new InvestmentWindow(vm).ShowDialog(this);
+    }
 }
