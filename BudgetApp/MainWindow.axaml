@@ -6,7 +6,6 @@
         Background="{DynamicResource WindowBackgroundBrush}" FontSize="14">
 
 	<Window.Resources>
-		<!-- Шаблон статьи (обязательной и необязательной) -->
 		<DataTemplate x:Key="ItemTemplate">
 			<StackPanel Margin="0,6,0,0">
 				<Grid ColumnDefinitions="*,Auto,Auto">
@@ -76,7 +75,6 @@
 			<Setter Property="VerticalAlignment" Value="Center"/>
 		</Style>
 
-		<!-- Семантические цвета из темы -->
 		<Style Selector="TextBlock.cnt">
 			<Setter Property="VerticalAlignment" Value="Center"/>
 		</Style>
@@ -124,6 +122,12 @@
                         Click="OnAddMonthBack"
                         VerticalAlignment="Center"/>
 
+				<!-- Возвращённый вход в инвестиционный портфель -->
+				<Button DockPanel.Dock="Right"
+                        Content="💰 Инвестиции"
+                        Click="OnOpenInvestments"
+                        VerticalAlignment="Center"/>
+
 				<ScrollViewer HorizontalScrollBarVisibility="Hidden">
 					<ItemsControl ItemsSource="{Binding Months}">
 						<ItemsControl.ItemsPanel>
@@ -165,7 +169,7 @@
                            FontWeight="Bold"
                            Margin="0,0,0,12"/>
 
-				<!-- Доход: аванс + зп -->
+				<!-- Доход: аванс + зарплата -->
 				<Border Classes="card">
 					<StackPanel>
 						<TextBlock Text="Доход" Classes="header"/>
@@ -229,7 +233,7 @@
 					</StackPanel>
 				</Border>
 
-				<!-- Разовые траты: группировка по категории за выбранный месяц -->
+				<!-- Разовые траты: группировка по категории -->
 				<Border Classes="card">
 					<StackPanel Spacing="4">
 						<TextBlock Text="Разовые траты этого месяца" Classes="header"/>
@@ -238,11 +242,32 @@
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
 									<StackPanel Margin="0,3,0,6" Spacing="3">
-										<Grid ColumnDefinitions="Auto,*,Auto,Auto">
-											<Button Content="{Binding ArrowText}" Width="28" Padding="0" Click="OnToggleOneOffGroup"/>
-											<TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-											<TextBlock Grid.Column="2" Text="{Binding CountText}" VerticalAlignment="Center" Opacity="0.7"/>
-											<TextBlock Grid.Column="3" Text="{Binding TotalText}" VerticalAlignment="Center" FontWeight="Bold"/>
+
+										<!-- Категория, количество, сумма, стрелка -->
+										<Grid ColumnDefinitions="*,Auto,Auto,Auto">
+											<TextBlock Grid.Column="0"
+                                                       Text="{Binding Name}"
+                                                       VerticalAlignment="Center"
+                                                       FontWeight="SemiBold"/>
+
+											<TextBlock Grid.Column="1"
+                                                       Text="{Binding CountText}"
+                                                       VerticalAlignment="Center"
+                                                       Opacity="0.7"
+                                                       Margin="12,0"/>
+
+											<TextBlock Grid.Column="2"
+                                                       Text="{Binding TotalText}"
+                                                       VerticalAlignment="Center"
+                                                       FontWeight="Bold"
+                                                       Margin="8,0"/>
+
+											<Button Grid.Column="3"
+                                                    Content="{Binding ArrowText}"
+                                                    Width="30"
+                                                    Padding="0"
+                                                    Margin="8,0,0,0"
+                                                    Click="OnToggleOneOffGroup"/>
 										</Grid>
 
 										<!-- Отдельные операции внутри категории -->

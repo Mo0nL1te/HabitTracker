@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace BudgetApp;
@@ -32,15 +33,15 @@ public class MonthData
     [JsonPropertyName("oneoff")] public List<OneOff> OneOffs { get; set; } = new();
 }
 
-// Позиция портфеля
+// Позиция инвестиционного портфеля
 public class Investment
 {
     [JsonPropertyName("ticker")] public string Ticker { get; set; } = "";
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("kind")] public string Kind { get; set; } = "Акции";
     [JsonPropertyName("lots")] public int Lots { get; set; }
-    [JsonPropertyName("buy")] public decimal Buy { get; set; }   // средняя цена покупки за единицу
-    [JsonPropertyName("cur")] public decimal Cur { get; set; }   // последняя известная цена
+    [JsonPropertyName("buy")] public decimal Buy { get; set; }
+    [JsonPropertyName("cur")] public decimal Cur { get; set; }
 }
 
 public class BudgetData
@@ -49,6 +50,8 @@ public class BudgetData
     [JsonPropertyName("start")] public string Start { get; set; } = "";
     [JsonPropertyName("items")] public List<Item> Items { get; set; } = new();
     [JsonPropertyName("months")] public Dictionary<string, MonthData> Months { get; set; } = new();
+
+    // Инвестиционный портфель
     [JsonPropertyName("investments")] public List<Investment> Investments { get; set; } = new();
 
     public MonthData GetMonth(string key)
@@ -58,6 +61,7 @@ public class BudgetData
             m = new MonthData();
             Months[key] = m;
         }
+
         return m;
     }
 
