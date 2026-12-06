@@ -191,7 +191,7 @@
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
 									<StackPanel Margin="0,3,0,6" Spacing="3">
-										<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+										<Grid ColumnDefinitions="Auto,*,Auto,Auto">
 											<Button Content="{Binding ArrowText}" Width="28" Padding="0" Click="OnToggleOneOffGroup"/>
 											<TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"/>
 											<TextBlock Grid.Column="2" Text="{Binding CountText}" VerticalAlignment="Center" Opacity="0.7"/>
