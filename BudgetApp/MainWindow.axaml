@@ -238,33 +238,11 @@
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
 									<StackPanel Margin="0,3,0,6" Spacing="3">
-
-										<!-- Заголовок категории, количество, сумма и стрелка -->
-										<Grid ColumnDefinitions="*,Auto,Auto,Auto">
-
-											<TextBlock Grid.Column="0"
-                                                       Text="{Binding Name}"
-                                                       VerticalAlignment="Center"
-                                                       FontWeight="SemiBold"/>
-
-											<TextBlock Grid.Column="1"
-                                                       Text="{Binding CountText}"
-                                                       VerticalAlignment="Center"
-                                                       Opacity="0.7"
-                                                       Margin="12,0"/>
-
-											<TextBlock Grid.Column="2"
-                                                       Text="{Binding TotalText}"
-                                                       VerticalAlignment="Center"
-                                                       FontWeight="Bold"
-                                                       Margin="8,0"/>
-
-											<Button Grid.Column="3"
-                                                    Content="{Binding ArrowText}"
-                                                    Width="30"
-                                                    Padding="0"
-                                                    Margin="8,0,0,0"
-                                                    Click="OnToggleOneOffGroup"/>
+										<Grid ColumnDefinitions="Auto,*,Auto,Auto">
+											<Button Content="{Binding ArrowText}" Width="28" Padding="0" Click="OnToggleOneOffGroup"/>
+											<TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+											<TextBlock Grid.Column="2" Text="{Binding CountText}" VerticalAlignment="Center" Opacity="0.7"/>
+											<TextBlock Grid.Column="3" Text="{Binding TotalText}" VerticalAlignment="Center" FontWeight="Bold"/>
 										</Grid>
 
 										<!-- Отдельные операции внутри категории -->
