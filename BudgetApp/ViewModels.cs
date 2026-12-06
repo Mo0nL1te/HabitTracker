@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -53,6 +54,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
         Months.Clear();
         var key = Data.Start;
         var end = Utils.MonthKey(DateTime.Today);
+
         while (string.CompareOrdinal(key, end) <= 0)
         {
             Months.Add(new MonthVM(this, key));
@@ -83,6 +85,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
     public void Recalc()
     {
         var carry = new Dictionary<string, decimal>();
+
         foreach (var m in Months)
             m.Refresh(carry);
     }
@@ -164,7 +167,10 @@ public class MonthVM : INotifyPropertyChanged
 
     public List<ItemVM> RequiredItems { get; private set; } = new();
     public List<ItemVM> OptionalItems { get; private set; } = new();
+
+    // Группы разовых трат по категориям
     public List<OneOffGroupVM> OneOffGroupsVM { get; private set; } = new();
+
     public bool HasNoItems => RequiredItems.Count == 0 && OptionalItems.Count == 0;
 
     private decimal SpentOn(MonthData m, string name) =>
@@ -214,27 +220,41 @@ public class MonthVM : INotifyPropertyChanged
                 CarryIn = carryIn,
                 Owner = this
             };
+
             vm.Expenses = m.Expenses
                 .Where(e => e.Item == it.Name)
                 .Select(e => new ExpenseVM { Model = e, Owner = vm })
                 .ToList();
 
-            if (it.Optional) optional.Add(vm); else required.Add(vm);
+            if (it.Optional)
+                optional.Add(vm);
+            else
+                required.Add(vm);
         }
 
         RequiredItems = required;
         OptionalItems = optional;
-        // Группируем только для отображения: каждая операция остаётся отдельной записью в JSON.
+
+        // Каждая операция остаётся отдельной записью.
+        // Для отображения операции объединяются в группы по названию категории.
         OneOffGroupsVM = m.OneOffs
             .Where(o => !string.IsNullOrWhiteSpace(o.Name))
-            .GroupBy(o => o.Name.Trim(), StringComparer.CurrentCultureIgnoreCase)
-            .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
+            .GroupBy(
+                o => o.Name.Trim(),
+                StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(
+                g => g.Key,
+                StringComparer.CurrentCultureIgnoreCase)
             .Select(g => new OneOffGroupVM
             {
                 Name = g.First().Name.Trim(),
                 Owner = this,
                 Items = g.OrderByDescending(o => o.Date)
-                    .Select(o => new OneOffVM { Model = o, Owner = this })
+                    .Select(o => new OneOffVM
+                    {
+                        Model = o,
+                        Owner = this
+                    })
                     .ToList()
             })
             .ToList();
@@ -258,6 +278,7 @@ public class MonthVM : INotifyPropertyChanged
         get
         {
             var m = D();
+
             return m.Income10 + m.Income25
                  - m.Expenses.Sum(e => e.Amount)
                  - m.OneOffs.Sum(o => o.Amount);
@@ -339,6 +360,8 @@ public class OneOffGroupVM : INotifyPropertyChanged
     public decimal Total => Items.Sum(item => item.Model.Amount);
     public string TotalText => $"{Total:N0} ₽";
     public string CountText => $"{Items.Count} оп.";
+
+    // Стрелка вниз, когда группа закрыта; вверх, когда открыта
     public string ArrowText => IsExpanded ? "⌃" : "⌄";
 
     public bool IsExpanded
@@ -347,9 +370,16 @@ public class OneOffGroupVM : INotifyPropertyChanged
         set
         {
             if (_isExpanded == value) return;
+
             _isExpanded = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ArrowText)));
+
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(IsExpanded)));
+
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(ArrowText)));
         }
     }
 
@@ -368,6 +398,7 @@ public class OneOffVM
             var d = Model.Date.Length >= 10
                 ? $"{Model.Date[8..]}.{Model.Date[5..7]} — "
                 : "";
+
             return $"{d}{Model.Name} — {Model.Amount:N0} ₽";
         }
     }
@@ -380,6 +411,7 @@ public class ItemEditVM
         Root = root;
         Item = item;
         MonthKey = monthKey;
+
         Expenses = new ObservableCollection<ExpenseEditVM>(
             root.Data.GetMonth(monthKey).Expenses
                 .Where(e => e.Item == item.Name)
@@ -397,11 +429,15 @@ public class ItemEditVM
         {
             var newName = value.Trim();
             if (newName.Length == 0 || newName == Item.Name) return;
+
             // переименование во всех месяцах, чтобы траты не потеряли связь со статьёй
             var old = Item.Name;
+
             foreach (var m in Root.Data.Months.Values)
                 foreach (var exp in m.Expenses)
-                    if (exp.Item == old) exp.Item = newName;
+                    if (exp.Item == old)
+                        exp.Item = newName;
+
             Item.Name = newName;
         }
     }
@@ -411,9 +447,14 @@ public class ItemEditVM
         get => Item.Plan.ToString("N0");
         set
         {
-            if (decimal.TryParse(value, NumberStyles.Number,
-                    CultureInfo.GetCultureInfo("ru-RU"), out var v) && v >= 0)
+            if (decimal.TryParse(
+                    value,
+                    NumberStyles.Number,
+                    CultureInfo.GetCultureInfo("ru-RU"),
+                    out var v) && v >= 0)
+            {
                 Item.Plan = v;
+            }
         }
     }
 
@@ -426,13 +467,26 @@ public class ItemEditVM
 
     public void AddNew()
     {
-        if (!decimal.TryParse(NewAmountText, NumberStyles.Number,
-                CultureInfo.GetCultureInfo("ru-RU"), out var amt) || amt <= 0)
+        if (!decimal.TryParse(
+                NewAmountText,
+                NumberStyles.Number,
+                CultureInfo.GetCultureInfo("ru-RU"),
+                out var amt) || amt <= 0)
+        {
             return;
-        var date = NewDateText.Trim();
-        if (date.Length < 10) date = DateTime.Today.ToString("yyyy-MM-dd");
+        }
 
-        var exp = new Expense { Item = Item.Name, Amount = amt, Date = date };
+        var date = NewDateText.Trim();
+        if (date.Length < 10)
+            date = DateTime.Today.ToString("yyyy-MM-dd");
+
+        var exp = new Expense
+        {
+            Item = Item.Name,
+            Amount = amt,
+            Date = date
+        };
+
         Root.Data.GetMonth(MonthKey).Expenses.Add(exp);
         Expenses.Add(new ExpenseEditVM { Model = exp, Owner = this });
         NewAmountText = "";
@@ -455,7 +509,11 @@ public class ExpenseEditVM
     public string DateText
     {
         get => Model.Date;
-        set { if (value.Trim().Length >= 10) Model.Date = value.Trim(); }
+        set
+        {
+            if (value.Trim().Length >= 10)
+                Model.Date = value.Trim();
+        }
     }
 
     public string AmountText
@@ -463,9 +521,14 @@ public class ExpenseEditVM
         get => Model.Amount.ToString("N0");
         set
         {
-            if (decimal.TryParse(value, NumberStyles.Number,
-                    CultureInfo.GetCultureInfo("ru-RU"), out var v) && v >= 0)
+            if (decimal.TryParse(
+                    value,
+                    NumberStyles.Number,
+                    CultureInfo.GetCultureInfo("ru-RU"),
+                    out var v) && v >= 0)
+            {
                 Model.Amount = v;
+            }
         }
     }
 }

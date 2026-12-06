@@ -13,16 +13,16 @@
 					<StackPanel Orientation="Horizontal" Spacing="8">
 						<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="row"/>
 						<TextBlock Text="{Binding CounterText}" Classes="cnt"
-								   Classes.ok="{Binding IsOk}"
-								   Classes.warn="{Binding IsWarn}"
-								   Classes.bad="{Binding IsBad}"/>
+                                   Classes.ok="{Binding IsOk}"
+                                   Classes.warn="{Binding IsWarn}"
+                                   Classes.bad="{Binding IsBad}"/>
 						<TextBlock Text="{Binding CarryNote}" Foreground="#C26A00" Classes="row"/>
 						<TextBox Width="90" VerticalAlignment="Center"
-								 Text="{Binding AddAmountText}" Watermark="сумма"/>
+                                 Text="{Binding AddAmountText}" Watermark="сумма"/>
 						<Button Content="+ трата" Classes="mini" Click="OnAddExpense"/>
 					</StackPanel>
 					<Button Grid.Column="2" Content="⚙" Classes="mini" Click="OnEditItem"
-							ToolTip.Tip="Редактировать статью и траты"/>
+                            ToolTip.Tip="Редактировать статью и траты"/>
 				</Grid>
 			</StackPanel>
 		</DataTemplate>
@@ -34,15 +34,18 @@
 			<Setter Property="FontWeight" Value="Bold"/>
 			<Setter Property="Margin" Value="0,0,0,6"/>
 		</Style>
+
 		<Style Selector="TextBlock.row">
 			<Setter Property="VerticalAlignment" Value="Center"/>
 		</Style>
+
 		<Style Selector="Border.card">
 			<Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
 			<Setter Property="CornerRadius" Value="10"/>
 			<Setter Property="Padding" Value="14"/>
 			<Setter Property="Margin" Value="0,0,0,12"/>
 		</Style>
+
 		<Style Selector="Button.square">
 			<Setter Property="Width" Value="62"/>
 			<Setter Property="Height" Value="34"/>
@@ -55,43 +58,54 @@
 			<Setter Property="HorizontalContentAlignment" Value="Center"/>
 			<Setter Property="VerticalContentAlignment" Value="Center"/>
 		</Style>
+
 		<Style Selector="Button.square.done">
 			<Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
 			<Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
 		</Style>
+
 		<Style Selector="Button.square.current">
 			<Setter Property="Background" Value="{DynamicResource SelectCurrentBrush}"/>
 			<Setter Property="FontWeight" Value="Bold"/>
 		</Style>
+
 		<Style Selector="Button.mini">
 			<Setter Property="Padding" Value="8,3"/>
 			<Setter Property="FontSize" Value="12"/>
 			<Setter Property="Margin" Value="4,0"/>
 			<Setter Property="VerticalAlignment" Value="Center"/>
 		</Style>
+
 		<!-- Семантические цвета из темы -->
 		<Style Selector="TextBlock.cnt">
 			<Setter Property="VerticalAlignment" Value="Center"/>
 		</Style>
+
 		<Style Selector="TextBlock.ok">
 			<Setter Property="Foreground" Value="{DynamicResource ResultTextBrush}"/>
 		</Style>
+
 		<Style Selector="TextBlock.warn">
 			<Setter Property="Foreground" Value="{DynamicResource WarnTextBrush}"/>
 		</Style>
+
 		<Style Selector="TextBlock.bad">
 			<Setter Property="Foreground" Value="{DynamicResource BadTextBrush}"/>
 		</Style>
+
 		<Style Selector="TextBlock.free">
 			<Setter Property="FontSize" Value="17"/>
 			<Setter Property="FontWeight" Value="Bold"/>
 		</Style>
+
 		<Style Selector="TextBlock.free-ok">
 			<Setter Property="Foreground" Value="{DynamicResource ResultTextBrush}"/>
 		</Style>
+
 		<Style Selector="TextBlock.free-bad">
 			<Setter Property="Foreground" Value="{DynamicResource BadTextBrush}"/>
 		</Style>
+
 		<Style Selector="TextBox.small">
 			<Setter Property="Width" Value="120"/>
 			<Setter Property="VerticalAlignment" Value="Center"/>
@@ -101,12 +115,15 @@
 	<DockPanel>
 
 		<!-- Календарь месяцев сверху -->
-		<Border DockPanel.Dock="Top" Background="{DynamicResource WindowBackgroundBrush}" Padding="10,8">
+		<Border DockPanel.Dock="Top"
+                Background="{DynamicResource WindowBackgroundBrush}"
+                Padding="10,8">
 			<DockPanel>
-				<Button DockPanel.Dock="Left" Content="‹ добавить месяц"
-						Click="OnAddMonthBack" VerticalAlignment="Center"/>
-				<Button DockPanel.Dock="Right" Content="💰 Инвестиции"
-						Click="OnOpenInvestments" VerticalAlignment="Center"/>
+				<Button DockPanel.Dock="Left"
+                        Content="‹ добавить месяц"
+                        Click="OnAddMonthBack"
+                        VerticalAlignment="Center"/>
+
 				<ScrollViewer HorizontalScrollBarVisibility="Hidden">
 					<ItemsControl ItemsSource="{Binding Months}">
 						<ItemsControl.ItemsPanel>
@@ -114,12 +131,14 @@
 								<StackPanel Orientation="Horizontal"/>
 							</ItemsPanelTemplate>
 						</ItemsControl.ItemsPanel>
+
 						<ItemsControl.ItemTemplate>
 							<DataTemplate>
-								<Button Classes="square" Content="{Binding Short}"
-										Classes.done="{Binding IsDone}"
-										Classes.current="{Binding IsCurrent}"
-										Click="OnMonthClick"/>
+								<Button Classes="square"
+                                        Content="{Binding Short}"
+                                        Classes.done="{Binding IsDone}"
+                                        Classes.current="{Binding IsCurrent}"
+                                        Click="OnMonthClick"/>
 							</DataTemplate>
 						</ItemsControl.ItemTemplate>
 					</ItemsControl>
@@ -128,28 +147,39 @@
 		</Border>
 
 		<!-- Свободные деньги -->
-		<Border DockPanel.Dock="Bottom" Classes="card" Margin="16,10,16,10"
-            Background="{DynamicResource ButtonBackgroundBrush}">
-			<TextBlock Text="{Binding Current.FreeText}" Classes="free"
-					   Classes.free-ok="{Binding Current.IsFreeOk}"
-					   Classes.free-bad="{Binding Current.IsFreeBad}"/>
+		<Border DockPanel.Dock="Bottom"
+                Classes="card"
+                Margin="16,10,16,10"
+                Background="{DynamicResource ButtonBackgroundBrush}">
+			<TextBlock Text="{Binding Current.FreeText}"
+                       Classes="free"
+                       Classes.free-ok="{Binding Current.IsFreeOk}"
+                       Classes.free-bad="{Binding Current.IsFreeBad}"/>
 		</Border>
 
 		<ScrollViewer>
 			<StackPanel Margin="16" DataContext="{Binding Current}">
 
-				<TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>
+				<TextBlock Text="{Binding Title}"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Margin="0,0,0,12"/>
 
 				<!-- Доход: аванс + зп -->
 				<Border Classes="card">
 					<StackPanel>
 						<TextBlock Text="Доход" Classes="header"/>
+
 						<StackPanel Orientation="Horizontal" Spacing="10">
 							<TextBlock Text="Аванс (10-е):" Classes="row"/>
 							<TextBox Classes="small" Text="{Binding Income10Text}"/>
+
 							<TextBlock Text="Остаток ЗП (25-е):" Classes="row"/>
 							<TextBox Classes="small" Text="{Binding Income25Text}"/>
-							<TextBlock Text="{Binding IncomeText}" Classes="row" FontWeight="Bold"/>
+
+							<TextBlock Text="{Binding IncomeText}"
+                                       Classes="row"
+                                       FontWeight="Bold"/>
 						</StackPanel>
 					</StackPanel>
 				</Border>
@@ -158,18 +188,33 @@
 				<Border Classes="card">
 					<StackPanel Spacing="4">
 						<TextBlock Text="Статьи с планом (обязательные)" Classes="header"/>
+
 						<ItemsControl ItemsSource="{Binding RequiredItems}"
-									  ItemTemplate="{StaticResource ItemTemplate}"/>
+                                      ItemTemplate="{StaticResource ItemTemplate}"/>
+
 						<TextBlock Text="Статьи пока не заданы — добавьте первую ниже."
-								   Margin="0,6" Foreground="{DynamicResource PrimaryTextBrush}"
-								   IsVisible="{Binding HasNoItems}"/>
-						<Grid ColumnDefinitions="*,90,Auto,Auto" Margin="0,10,0,0">
-							<TextBox Text="{Binding #Root.DataContext.NewItemName}" Watermark="новая статья"/>
-							<TextBox Grid.Column="1" Margin="6,0,0,0"
-									 Text="{Binding #Root.DataContext.NewItemPlan}" Watermark="план"/>
-							<CheckBox Grid.Column="2" Margin="10,0" Content="необяз."
-									  IsChecked="{Binding #Root.DataContext.NewItemOptional}"/>
-							<Button Grid.Column="3" Content="+ статья" Click="OnAddItem"/>
+                                   Margin="0,6"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   IsVisible="{Binding HasNoItems}"/>
+
+						<Grid ColumnDefinitions="*,90,Auto,Auto"
+                              Margin="0,10,0,0">
+							<TextBox Text="{Binding #Root.DataContext.NewItemName}"
+                                     Watermark="новая статья"/>
+
+							<TextBox Grid.Column="1"
+                                     Margin="6,0,0,0"
+                                     Text="{Binding #Root.DataContext.NewItemPlan}"
+                                     Watermark="план"/>
+
+							<CheckBox Grid.Column="2"
+                                      Margin="10,0"
+                                      Content="необяз."
+                                      IsChecked="{Binding #Root.DataContext.NewItemOptional}"/>
+
+							<Button Grid.Column="3"
+                                    Content="+ статья"
+                                    Click="OnAddItem"/>
 						</Grid>
 					</StackPanel>
 				</Border>
@@ -178,8 +223,9 @@
 				<Border Classes="card">
 					<StackPanel Spacing="4">
 						<TextBlock Text="Необязательные траты" Classes="header"/>
+
 						<ItemsControl ItemsSource="{Binding OptionalItems}"
-									  ItemTemplate="{StaticResource ItemTemplate}"/>
+                                      ItemTemplate="{StaticResource ItemTemplate}"/>
 					</StackPanel>
 				</Border>
 
@@ -187,60 +233,82 @@
 				<Border Classes="card">
 					<StackPanel Spacing="4">
 						<TextBlock Text="Разовые траты этого месяца" Classes="header"/>
-						<ItemsControl ItemsSource="{Binding OneOffsVM}">
+
+						<ItemsControl ItemsSource="{Binding OneOffGroupsVM}">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
 									<StackPanel Margin="0,3,0,6" Spacing="3">
+
+										<!-- Заголовок категории, количество, сумма и стрелка -->
 										<Grid ColumnDefinitions="*,Auto,Auto,Auto">
-											<!-- Название категории -->
+
 											<TextBlock Grid.Column="0"
-													   Text="{Binding Name}"
-													   VerticalAlignment="Center"
-													   FontWeight="SemiBold"/>
+                                                       Text="{Binding Name}"
+                                                       VerticalAlignment="Center"
+                                                       FontWeight="SemiBold"/>
 
-											<!-- Количество операций -->
 											<TextBlock Grid.Column="1"
-													   Text="{Binding CountText}"
-													   VerticalAlignment="Center"
-													   Opacity="0.7"
-													   Margin="12,0"/>
+                                                       Text="{Binding CountText}"
+                                                       VerticalAlignment="Center"
+                                                       Opacity="0.7"
+                                                       Margin="12,0"/>
 
-											<!-- Общая сумма -->
 											<TextBlock Grid.Column="2"
-													   Text="{Binding TotalText}"
-													   VerticalAlignment="Center"
-													   FontWeight="Bold"
-													   Margin="8,0"/>
+                                                       Text="{Binding TotalText}"
+                                                       VerticalAlignment="Center"
+                                                       FontWeight="Bold"
+                                                       Margin="8,0"/>
 
-											<!-- Стрелка раскрытия -->
 											<Button Grid.Column="3"
-													Content="{Binding ArrowText}"
-													Width="30"
-													Padding="0"
-													Margin="8,0,0,0"
-													Click="OnToggleOneOffGroup"/>
+                                                    Content="{Binding ArrowText}"
+                                                    Width="30"
+                                                    Padding="0"
+                                                    Margin="8,0,0,0"
+                                                    Click="OnToggleOneOffGroup"/>
 										</Grid>
-										<ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}">
+
+										<!-- Отдельные операции внутри категории -->
+										<ItemsControl ItemsSource="{Binding Items}"
+                                                      IsVisible="{Binding IsExpanded}">
 											<ItemsControl.ItemTemplate>
 												<DataTemplate>
-													<Grid ColumnDefinitions="*,Auto" Margin="36,2,0,2">
-														<TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
-														<Button Grid.Column="1" Content="✕" Classes="mini" Click="OnRemoveOneOff"/>
+													<Grid ColumnDefinitions="*,Auto"
+                                                          Margin="36,2,0,2">
+														<TextBlock Text="{Binding Text}"
+                                                                   VerticalAlignment="Center"/>
+
+														<Button Grid.Column="1"
+                                                                Content="✕"
+                                                                Classes="mini"
+                                                                Click="OnRemoveOneOff"/>
 													</Grid>
 												</DataTemplate>
 											</ItemsControl.ItemTemplate>
 										</ItemsControl>
+
 									</StackPanel>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>
-						<Grid ColumnDefinitions="*,90,Auto" Margin="0,10,0,0">
-							<TextBox Text="{Binding #Root.DataContext.NewOneOffName}" Watermark="категория (например, такси)"/>
-							<TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding #Root.DataContext.NewOneOffAmount}" Watermark="сумма"/>
-							<Button Grid.Column="2" Content="+ трата" Click="OnAddOneOff"/>
+
+						<!-- Добавление новой разовой траты -->
+						<Grid ColumnDefinitions="*,90,Auto"
+                              Margin="0,10,0,0">
+							<TextBox Text="{Binding #Root.DataContext.NewOneOffName}"
+                                     Watermark="категория (например, такси)"/>
+
+							<TextBox Grid.Column="1"
+                                     Margin="6,0,0,0"
+                                     Text="{Binding #Root.DataContext.NewOneOffAmount}"
+                                     Watermark="сумма"/>
+
+							<Button Grid.Column="2"
+                                    Content="+ трата"
+                                    Click="OnAddOneOff"/>
 						</Grid>
 					</StackPanel>
 				</Border>
+
 			</StackPanel>
 		</ScrollViewer>
 	</DockPanel>
