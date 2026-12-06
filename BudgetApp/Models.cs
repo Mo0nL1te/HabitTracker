@@ -32,12 +32,24 @@ public class MonthData
     [JsonPropertyName("oneoff")] public List<OneOff> OneOffs { get; set; } = new();
 }
 
+// Позиция портфеля
+public class Investment
+{
+    [JsonPropertyName("ticker")] public string Ticker { get; set; } = "";
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("kind")] public string Kind { get; set; } = "Акции";
+    [JsonPropertyName("lots")] public int Lots { get; set; }
+    [JsonPropertyName("buy")] public decimal Buy { get; set; }   // средняя цена покупки за единицу
+    [JsonPropertyName("cur")] public decimal Cur { get; set; }   // последняя известная цена
+}
+
 public class BudgetData
 {
     [JsonPropertyName("created")] public string Created { get; set; } = "";
     [JsonPropertyName("start")] public string Start { get; set; } = "";
     [JsonPropertyName("items")] public List<Item> Items { get; set; } = new();
     [JsonPropertyName("months")] public Dictionary<string, MonthData> Months { get; set; } = new();
+    [JsonPropertyName("investments")] public List<Investment> Investments { get; set; } = new();
 
     public MonthData GetMonth(string key)
     {

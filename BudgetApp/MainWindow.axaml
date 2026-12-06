@@ -105,6 +105,8 @@
 			<DockPanel>
 				<Button DockPanel.Dock="Left" Content="‹ добавить месяц"
 						Click="OnAddMonthBack" VerticalAlignment="Center"/>
+				<Button DockPanel.Dock="Right" Content="💰 Инвестиции"
+						Click="OnOpenInvestments" VerticalAlignment="Center"/>
 				<ScrollViewer HorizontalScrollBarVisibility="Hidden">
 					<ItemsControl ItemsSource="{Binding Months}">
 						<ItemsControl.ItemsPanel>
@@ -181,7 +183,7 @@
 					</StackPanel>
 				</Border>
 
-				<!-- Разовые траты -->
+				<!-- Разовые траты: группировка по категории за выбранный месяц -->
 				<Border Classes="card">
 					<StackPanel Spacing="4">
 						<TextBlock Text="Разовые траты этого месяца" Classes="header"/>
@@ -233,10 +235,9 @@
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>
 						<Grid ColumnDefinitions="*,90,Auto" Margin="0,10,0,0">
-							<TextBox Text="{Binding #Root.DataContext.NewOneOffName}" Watermark="название"/>
-							<TextBox Grid.Column="1" Margin="6,0,0,0"
-									 Text="{Binding #Root.DataContext.NewOneOffAmount}" Watermark="сумма"/>
-							<Button Grid.Column="2" Content="+ разовая" Click="OnAddOneOff"/>
+							<TextBox Text="{Binding #Root.DataContext.NewOneOffName}" Watermark="категория (например, такси)"/>
+							<TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding #Root.DataContext.NewOneOffAmount}" Watermark="сумма"/>
+							<Button Grid.Column="2" Content="+ трата" Click="OnAddOneOff"/>
 						</Grid>
 					</StackPanel>
 				</Border>

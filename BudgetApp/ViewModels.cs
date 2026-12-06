@@ -164,7 +164,7 @@ public class MonthVM : INotifyPropertyChanged
 
     public List<ItemVM> RequiredItems { get; private set; } = new();
     public List<ItemVM> OptionalItems { get; private set; } = new();
-    public List<OneOffVM> OneOffsVM { get; private set; } = new();
+    public List<OneOffGroupVM> OneOffGroupsVM { get; private set; } = new();
     public bool HasNoItems => RequiredItems.Count == 0 && OptionalItems.Count == 0;
 
     private decimal SpentOn(MonthData m, string name) =>
@@ -224,11 +224,24 @@ public class MonthVM : INotifyPropertyChanged
 
         RequiredItems = required;
         OptionalItems = optional;
-        OneOffsVM = m.OneOffs.Select(o => new OneOffVM { Model = o, Owner = this }).ToList();
+        // Группируем только для отображения: каждая операция остаётся отдельной записью в JSON.
+        OneOffGroupsVM = m.OneOffs
+            .Where(o => !string.IsNullOrWhiteSpace(o.Name))
+            .GroupBy(o => o.Name.Trim(), StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
+            .Select(g => new OneOffGroupVM
+            {
+                Name = g.First().Name.Trim(),
+                Owner = this,
+                Items = g.OrderByDescending(o => o.Date)
+                    .Select(o => new OneOffVM { Model = o, Owner = this })
+                    .ToList()
+            })
+            .ToList();
 
         N(nameof(RequiredItems));
         N(nameof(OptionalItems));
-        N(nameof(OneOffsVM));
+        N(nameof(OneOffGroupsVM));
         N(nameof(HasNoItems));
         N(nameof(IncomeText));
         N(nameof(FreeText));
