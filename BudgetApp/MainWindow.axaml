@@ -188,10 +188,47 @@
 						<ItemsControl ItemsSource="{Binding OneOffsVM}">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
-									<Grid ColumnDefinitions="*,Auto">
-										<TextBlock Text="{Binding Text}"/>
-										<Button Grid.Column="1" Content="✕" Classes="mini" Click="OnRemoveOneOff"/>
-									</Grid>
+									<StackPanel Margin="0,3,0,6" Spacing="3">
+										<Grid ColumnDefinitions="*,Auto,Auto,Auto">
+											<!-- Название категории -->
+											<TextBlock Grid.Column="0"
+													   Text="{Binding Name}"
+													   VerticalAlignment="Center"
+													   FontWeight="SemiBold"/>
+
+											<!-- Количество операций -->
+											<TextBlock Grid.Column="1"
+													   Text="{Binding CountText}"
+													   VerticalAlignment="Center"
+													   Opacity="0.7"
+													   Margin="12,0"/>
+
+											<!-- Общая сумма -->
+											<TextBlock Grid.Column="2"
+													   Text="{Binding TotalText}"
+													   VerticalAlignment="Center"
+													   FontWeight="Bold"
+													   Margin="8,0"/>
+
+											<!-- Стрелка раскрытия -->
+											<Button Grid.Column="3"
+													Content="{Binding ArrowText}"
+													Width="30"
+													Padding="0"
+													Margin="8,0,0,0"
+													Click="OnToggleOneOffGroup"/>
+										</Grid>
+										<ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}">
+											<ItemsControl.ItemTemplate>
+												<DataTemplate>
+													<Grid ColumnDefinitions="*,Auto" Margin="36,2,0,2">
+														<TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
+														<Button Grid.Column="1" Content="✕" Classes="mini" Click="OnRemoveOneOff"/>
+													</Grid>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</StackPanel>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>

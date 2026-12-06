@@ -315,6 +315,34 @@ public class ExpenseVM
         : $"{Model.Amount:N0} ₽";
 }
 
+public class OneOffGroupVM : INotifyPropertyChanged
+{
+    private bool _isExpanded;
+
+    public string Name { get; set; } = "";
+    public MonthVM Owner { get; set; } = null!;
+    public List<OneOffVM> Items { get; set; } = new();
+
+    public decimal Total => Items.Sum(item => item.Model.Amount);
+    public string TotalText => $"{Total:N0} ₽";
+    public string CountText => $"{Items.Count} оп.";
+    public string ArrowText => IsExpanded ? "⌃" : "⌄";
+
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set
+        {
+            if (_isExpanded == value) return;
+            _isExpanded = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ArrowText)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
 public class OneOffVM
 {
     public OneOff Model { get; set; } = null!;
