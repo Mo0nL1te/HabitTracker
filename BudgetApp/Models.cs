@@ -42,6 +42,15 @@ public class Investment
     [JsonPropertyName("lots")] public int Lots { get; set; }
     [JsonPropertyName("buy")] public decimal Buy { get; set; }
     [JsonPropertyName("cur")] public decimal Cur { get; set; }
+
+    // Направление фонда: акции, облигации, золото и т. д.
+    [JsonPropertyName("fundDirection")]
+    public string FundDirection { get; set; } = "Не определено";
+
+    // Если пользователь изменил направление вручную,
+    // автоматическое определение больше не перезаписывает его.
+    [JsonPropertyName("fundDirectionManuallySet")]
+    public bool FundDirectionManuallySet { get; set; }
 }
 
 public class BudgetData
