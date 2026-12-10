@@ -47,10 +47,17 @@ public class Investment
     [JsonPropertyName("fundDirection")]
     public string FundDirection { get; set; } = "Не определено";
 
-    // Если пользователь изменил направление вручную,
-    // автоматическое определение больше не перезаписывает его.
+    // Если направление фонда изменено вручную.
     [JsonPropertyName("fundDirectionManuallySet")]
     public bool FundDirectionManuallySet { get; set; }
+
+    // Столп стратегии: Рублёвый, Валютный или Золото.
+    [JsonPropertyName("strategyPillar")]
+    public string StrategyPillar { get; set; } = "Рублёвый";
+
+    // Если столп стратегии выбран вручную.
+    [JsonPropertyName("strategyPillarManuallySet")]
+    public bool StrategyPillarManuallySet { get; set; }
 }
 
 public class BudgetData

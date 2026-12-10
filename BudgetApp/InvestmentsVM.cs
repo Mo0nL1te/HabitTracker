@@ -19,6 +19,8 @@ public class InvestmentsVM : INotifyPropertyChanged
 
     public ObservableCollection<InvRowVM> Assets { get; } = new();
 
+    public ObservableCollection<StrategyPillarVM> StrategyPillars { get; } = new();
+
     private string _newTicker = "";
     public string NewTicker
     {
@@ -47,14 +49,14 @@ public class InvestmentsVM : INotifyPropertyChanged
     public bool IsProfit { get; private set; }
     public bool IsLoss { get; private set; }
 
-    // Подпись для блока десятилетней доходности.
-    // Пока исторические ряды не подключены, число не рассчитываем.
     public string Profit10YText { get; } =
         "Недостаточно исторических данных для достоверного расчёта за 10 лет.";
 
-    // Три агрегированных сектора диаграммы.
     public IReadOnlyList<PieSliceVM> Slices { get; private set; } =
         Array.Empty<PieSliceVM>();
+
+    public string StrategyTotalText { get; private set; } = "";
+    public string StrategyRecommendationText { get; private set; } = "";
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -69,7 +71,6 @@ public class InvestmentsVM : INotifyPropertyChanged
 
         foreach (var inv in data.Investments)
         {
-            // Для старых записей пробуем определить направление фонда.
             if (inv.Kind == "Фонды" &&
                 !inv.FundDirectionManuallySet &&
                 (string.IsNullOrWhiteSpace(inv.FundDirection) ||
@@ -81,6 +82,18 @@ public class InvestmentsVM : INotifyPropertyChanged
                 if (detected != inv.FundDirection)
                 {
                     inv.FundDirection = detected;
+                    changed = true;
+                }
+            }
+
+            // Автоматически определяем столп для старых записей.
+            if (!inv.StrategyPillarManuallySet)
+            {
+                string pillar = DetectStrategyPillar(inv);
+
+                if (inv.StrategyPillar != pillar)
+                {
+                    inv.StrategyPillar = pillar;
                     changed = true;
                 }
             }
@@ -99,7 +112,24 @@ public class InvestmentsVM : INotifyPropertyChanged
 
     public void Save() => DataService.Save(Data);
 
-    // Поиск бумаги по тикеру: получаем название, вид и цену с Мосбиржи.
+    public static string DetectStrategyPillar(Investment inv)
+    {
+        if (inv.Kind != "Фонды")
+            return "Рублёвый";
+
+        string direction = (inv.FundDirection ?? "").Trim().ToLowerInvariant();
+
+        if (direction.Contains("золот"))
+            return "Золото";
+
+        if (direction.Contains("валют") ||
+            direction.Contains("доллар") ||
+            direction.Contains("евро"))
+            return "Валютный";
+
+        return "Рублёвый";
+    }
+
     public async Task FindAsync()
     {
         var ticker = NewTicker.Trim().ToUpperInvariant();
@@ -138,6 +168,9 @@ public class InvestmentsVM : INotifyPropertyChanged
                     existing.FundDirection = q.FundDirection;
                 }
 
+                if (!existing.StrategyPillarManuallySet)
+                    existing.StrategyPillar = DetectStrategyPillar(existing);
+
                 Save();
                 RebuildAll();
 
@@ -154,6 +187,8 @@ public class InvestmentsVM : INotifyPropertyChanged
                     Lots = 1,
                     Cur = q.Price
                 };
+
+                inv.StrategyPillar = DetectStrategyPillar(inv);
 
                 Data.Investments.Add(inv);
                 Assets.Add(new InvRowVM(this, inv));
@@ -172,7 +207,6 @@ public class InvestmentsVM : INotifyPropertyChanged
         }
     }
 
-    // Обновление котировок всего портфеля.
     public async Task RefreshPricesAsync()
     {
         if (Data.Investments.Count == 0)
@@ -195,19 +229,21 @@ public class InvestmentsVM : INotifyPropertyChanged
                     inv.Kind = q.Kind;
                     inv.Cur = q.Price;
 
-                    // Не затираем направление, выбранное пользователем.
                     if (q.Kind == "Фонды" &&
                         !inv.FundDirectionManuallySet)
                     {
                         inv.FundDirection = q.FundDirection;
                     }
+
+                    if (!inv.StrategyPillarManuallySet)
+                        inv.StrategyPillar = DetectStrategyPillar(inv);
                 }
 
                 await Task.Delay(120);
             }
             catch (Exception)
             {
-                // При ошибке оставляем последнюю известную цену.
+                // При ошибке сохраняем последнюю известную цену.
             }
         }
 
@@ -254,7 +290,6 @@ public class InvestmentsVM : INotifyPropertyChanged
         IsProfit = profit >= 0;
         IsLoss = profit < 0;
 
-        // Суммируем текущую рыночную стоимость по трём группам.
         decimal shares = Data.Investments
             .Where(i => i.Kind == "Акции")
             .Sum(CurSumOf);
@@ -276,6 +311,8 @@ public class InvestmentsVM : INotifyPropertyChanged
             CreateSlice("Облигации", bonds, total, "#8E5FB5")
         };
 
+        RebuildStrategy(cur);
+
         N(nameof(TotalText));
         N(nameof(BuyText));
         N(nameof(ProfitText));
@@ -283,6 +320,85 @@ public class InvestmentsVM : INotifyPropertyChanged
         N(nameof(IsLoss));
         N(nameof(Slices));
         N(nameof(Profit10YText));
+        N(nameof(StrategyTotalText));
+        N(nameof(StrategyRecommendationText));
+    }
+
+    private void RebuildStrategy(decimal total)
+    {
+        StrategyPillars.Clear();
+
+        var definitions = new[]
+        {
+            new { Name = "Рублёвый", Target = 50m, Color = "#2878B9" },
+            new { Name = "Валютный", Target = 30m, Color = "#269B78" },
+            new { Name = "Золото", Target = 20m, Color = "#C49A35" }
+        };
+
+        var values = definitions.Select(d =>
+        {
+            decimal value = Data.Investments
+                .Where(i => i.StrategyPillar == d.Name)
+                .Sum(CurSumOf);
+
+            return new
+            {
+                d.Name,
+                d.Target,
+                d.Color,
+                Value = value
+            };
+        }).ToList();
+
+        // Определяем минимальную итоговую стоимость портфеля,
+        // при которой ни один столп не окажется выше своей цели.
+        decimal requiredTotal = 0m;
+
+        if (total > 0)
+        {
+            requiredTotal = values.Max(v => v.Value / (v.Target / 100m));
+        }
+
+        decimal totalAddition = Math.Max(0m, requiredTotal - total);
+
+        foreach (var v in values)
+        {
+            decimal percent = total > 0
+                ? v.Value / total * 100m
+                : 0m;
+
+            decimal targetValue = requiredTotal * v.Target / 100m;
+
+            decimal addition = Math.Max(0m, targetValue - v.Value);
+
+            StrategyPillars.Add(new StrategyPillarVM(
+                v.Name,
+                v.Value,
+                percent,
+                v.Target,
+                addition,
+                v.Color));
+        }
+
+        StrategyTotalText = $"Стоимость портфеля: {total:N0} ₽";
+
+        if (total <= 0)
+        {
+            StrategyRecommendationText =
+                "Добавьте активы, чтобы получить рекомендацию по распределению.";
+        }
+        else if (totalAddition <= 0.01m)
+        {
+            StrategyRecommendationText =
+                "Текущая структура портфеля соответствует целевым пропорциям.";
+        }
+        else
+        {
+            StrategyRecommendationText =
+                $"Для достижения пропорции 50/30/20 необходимо пополнить портфель на {totalAddition:N0} ₽.";
+        }
+
+        N(nameof(StrategyPillars));
     }
 
     private static PieSliceVM CreateSlice(
@@ -301,7 +417,6 @@ public class InvestmentsVM : INotifyPropertyChanged
             $"{name} — {percent.ToString("N1", Ru)} %");
     }
 
-    // Для облигаций цена хранится в процентах от номинала 1000 ₽.
     public decimal BuySumOf(Investment i) =>
         i.Kind == "Облигации"
             ? i.Lots * 1000m * i.Buy / 100m
@@ -343,8 +458,10 @@ public class InvRowVM : INotifyPropertyChanged
         Parent = parent;
         Model = model;
     }
+
     public bool IsProfit { get; private set; }
     public bool IsLoss { get; private set; }
+
     public string Ticker => Model.Ticker;
     public string DisplayName => Model.Name;
 
@@ -362,6 +479,9 @@ public class InvRowVM : INotifyPropertyChanged
             "Денежный рынок",
             "Смешанный"
         };
+
+    public List<string> StrategyPillarOptions { get; } =
+        new() { "Рублёвый", "Валютный", "Золото" };
 
     public bool IsFund => Model.Kind == "Фонды";
 
@@ -383,10 +503,17 @@ public class InvRowVM : INotifyPropertyChanged
                         Model.Ticker, Model.Name);
             }
 
+            if (!Model.StrategyPillarManuallySet)
+                Model.StrategyPillar =
+                    InvestmentsVM.DetectStrategyPillar(Model);
+
             Parent.Save();
+
             N();
             N(nameof(IsFund));
             N(nameof(FundDirection));
+            N(nameof(StrategyPillar));
+
             Recalc();
         }
     }
@@ -402,8 +529,34 @@ public class InvRowVM : INotifyPropertyChanged
             Model.FundDirection = value;
             Model.FundDirectionManuallySet = true;
 
+            if (!Model.StrategyPillarManuallySet)
+            {
+                Model.StrategyPillar =
+                    InvestmentsVM.DetectStrategyPillar(Model);
+
+                N(nameof(StrategyPillar));
+            }
+
             Parent.Save();
             N();
+            Parent.RebuildAll();
+        }
+    }
+
+    public string StrategyPillar
+    {
+        get => Model.StrategyPillar;
+        set
+        {
+            if (Model.StrategyPillar == value)
+                return;
+
+            Model.StrategyPillar = value;
+            Model.StrategyPillarManuallySet = true;
+
+            Parent.Save();
+            N();
+            Parent.RebuildAll();
         }
     }
 
@@ -462,8 +615,10 @@ public class InvRowVM : INotifyPropertyChanged
         decimal cur = Parent.CurSumOf(Model);
 
         var profit = cur - buy;
+
         IsProfit = profit >= 0;
         IsLoss = profit < 0;
+
         var pct = buy > 0
             ? Math.Round(profit / buy * 100, 1)
             : 0;
@@ -482,6 +637,7 @@ public class InvRowVM : INotifyPropertyChanged
         N(nameof(Kind));
         N(nameof(IsFund));
         N(nameof(FundDirection));
+        N(nameof(StrategyPillar));
         N(nameof(BuySumText));
         N(nameof(CurSumText));
         N(nameof(ProfitText));
@@ -496,6 +652,43 @@ public class InvRowVM : INotifyPropertyChanged
 
         Parent.RebuildTotals();
     }
+}
+
+public class StrategyPillarVM
+{
+    public string Name { get; }
+    public string ValueText { get; }
+    public string PercentText { get; }
+    public string TargetText { get; }
+    public string AdditionText { get; }
+    public string RecommendationText { get; }
+
+    public double Percent { get; }
+    public IBrush Brush { get; }
+
+    public StrategyPillarVM(
+        string name,
+        decimal value,
+        decimal percent,
+        decimal target,
+        decimal addition,
+        string color)
+    {
+        Name = name;
+        ValueText = $"{value:N0} ₽";
+        PercentText = $"{percent.ToString("N1", Ru)} %";
+        TargetText = $"Цель: {target:N0} %";
+        AdditionText = $"{addition:N0} ₽";
+        RecommendationText = addition > 0
+            ? $"Пополнить на {addition:N0} ₽"
+            : "Пополнение не требуется";
+
+        Percent = (double)Math.Clamp(percent, 0m, 100m);
+        Brush = new SolidColorBrush(Color.Parse(color));
+    }
+
+    private static readonly CultureInfo Ru =
+        CultureInfo.GetCultureInfo("ru-RU");
 }
 
 public class PieSliceVM
